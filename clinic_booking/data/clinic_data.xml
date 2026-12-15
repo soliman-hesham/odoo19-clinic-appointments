@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="branch_maadi" model="clinic.branch">
+            <field name="name">المعادي</field><field name="code">MAA</field>
+            <field name="address">220 ش الجزائر، بجوار البنك الأهلي</field>
+            <field name="phone">19348</field>
+        </record>
+        <record id="branch_nasr" model="clinic.branch">
+            <field name="name">مدينة نصر</field><field name="code">NAS</field>
+            <field name="address">ش عباس العقاد</field><field name="phone">19348</field>
+        </record>
+        <record id="branch_tag" model="clinic.branch">
+            <field name="name">التجمع الخامس</field><field name="code">TAG</field>
+            <field name="address">الحي الأول، مول الداون تاون</field><field name="phone">19348</field>
+        </record>
+        <record id="svc_exam" model="clinic.service">
+            <field name="name">كشف وتشخيص</field><field name="duration_minutes">20</field><field name="price">150</field>
+        </record>
+        <record id="svc_clean" model="clinic.service">
+            <field name="name">تنظيف وتلميع</field><field name="duration_minutes">40</field><field name="price">450</field>
+        </record>
+        <record id="svc_fill" model="clinic.service">
+            <field name="name">حشو تجميلي</field><field name="duration_minutes">45</field><field name="price">600</field>
+        </record>
+        <record id="doc_ahmed" model="clinic.doctor">
+            <field name="name">د. أحمد الشناوي</field><field name="title">زراعة أسنان</field>
+            <field name="branch_ids" eval="[(6,0,[ref('branch_maadi'),ref('branch_nasr'),ref('branch_tag')])]"/>
+            <field name="service_ids" eval="[(6,0,[ref('svc_exam'),ref('svc_clean'),ref('svc_fill')])]"/>
+        </record>
+    </data>
+</odoo>

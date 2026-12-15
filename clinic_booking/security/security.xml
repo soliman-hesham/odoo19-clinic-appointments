@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_clinic" model="ir.module.category">
+        <field name="name">العيادات والحجز</field>
+    </record>
+
+    <record id="res_groups_privilege_clinic" model="res.groups.privilege">
+        <field name="name">العيادات والحجز</field>
+        <field name="sequence">50</field>
+        <field name="category_id" ref="module_category_clinic"/>
+    </record>
+
+    <record id="group_clinic_user" model="res.groups">
+        <field name="name">استقبال / موظف</field>
+        <field name="privilege_id" ref="res_groups_privilege_clinic"/>
+    </record>
+
+    <record id="group_clinic_manager" model="res.groups">
+        <field name="name">مدير العيادة</field>
+        <field name="privilege_id" ref="res_groups_privilege_clinic"/>
+        <field name="implied_ids" eval="[(4, ref('group_clinic_user'))]"/>
+    </record>
+
+    <record id="seq_clinic_appointment" model="ir.sequence">
+        <field name="name">كود الحجز</field>
+        <field name="code">clinic.appointment</field>
+        <field name="prefix">SH-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

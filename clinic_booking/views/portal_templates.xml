@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="booking_page" name="حجز ميعاد">
+        <t t-call="website.layout">
+            <div class="container py-5" dir="rtl">
+                <h2 class="mb-3">احجز ميعادك</h2>
+                <form action="/clinic/book/submit" method="post" class="col-lg-6">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="mb-3">
+                        <label class="form-label">الفرع</label>
+                        <select name="branch_id" class="form-select" required="required">
+                            <t t-foreach="branches" t-as="b">
+                                <option t-att-value="b.id"><t t-esc="b.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">الخدمة</label>
+                        <select name="service_id" class="form-select" required="required">
+                            <t t-foreach="services" t-as="s">
+                                <option t-att-value="s.id"><t t-esc="s.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">الطبيب</label>
+                        <select name="doctor_id" class="form-select" required="required">
+                            <t t-foreach="doctors" t-as="d">
+                                <option t-att-value="d.id"><t t-esc="d.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">اليوم</label>
+                            <input type="date" name="date" class="form-control" t-att-value="today" required="required"/>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">الميعاد</label>
+                            <input type="time" name="time" class="form-control" required="required"/>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">الاسم</label>
+                        <input type="text" name="patient_name" class="form-control" required="required"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">الموبايل</label>
+                        <input type="tel" name="phone" class="form-control" required="required"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary">تأكيد الحجز</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="booking_done" name="تم الحجز">
+        <t t-call="website.layout">
+            <div class="container py-5 text-center" dir="rtl">
+                <h2>تم تأكيد الحجز</h2>
+                <p class="lead">كود الحجز: <strong t-esc="appointment.code"/></p>
+                <p><t t-esc="appointment.branch_id.name"/> — <t t-esc="appointment.doctor_id.name"/></p>
+                <p><t t-esc="appointment.appointment_date"/></p>
+                <a href="/clinic/book" class="btn btn-outline-primary">حجز تاني</a>
+            </div>
+        </t>
+    </template>
+</odoo>
