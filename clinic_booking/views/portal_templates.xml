@@ -38,6 +38,7 @@
                         <div class="col-6 mb-3">
                             <label class="form-label">الميعاد</label>
                             <input type="time" name="time" class="form-control" required="required"/>
+                            <small class="text-muted">بتوقيت العيادة (<t t-esc="clinic_tz"/>)</small>
                         </div>
                     </div>
                     <div class="mb-3">
@@ -60,7 +61,7 @@
                 <h2>تم تأكيد الحجز</h2>
                 <p class="lead">كود الحجز: <strong t-esc="appointment.code"/></p>
                 <p><t t-esc="appointment.branch_id.name"/> — <t t-esc="appointment.doctor_id.name"/></p>
-                <p><t t-esc="appointment.appointment_date"/></p>
+                <p><t t-esc="when_local"/> <small>(<t t-esc="clinic_tz"/>)</small></p>
                 <a href="/clinic/book" class="btn btn-outline-primary">حجز تاني</a>
             </div>
         </t>

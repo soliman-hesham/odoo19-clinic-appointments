@@ -4,6 +4,28 @@ from datetime import datetime, timedelta
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
+import pytz
+
+
+def clinic_timezone(env):
+    """The timezone the clinic's opening hours and the booking page are written in.
+
+    sudo(): the public booking page reads the company timezone as a public user, and the
+    public user has no read access on the company partner record.
+    """
+    company = env.company.sudo()
+    tz_name = company.partner_id.tz or env.user.sudo().tz or "UTC"
+    try:
+        return pytz.timezone(tz_name)
+    except pytz.UnknownTimeZoneError:
+        return pytz.utc
+
+
+def wall_clock_to_utc(naive_local, tz):
+    """A time typed by a patient in the clinic's timezone -> the naive UTC Odoo stores."""
+    return tz.localize(naive_local, is_dst=False).astimezone(pytz.utc).replace(tzinfo=None)
+
+
 
 class ClinicBranch(models.Model):
     _name = "clinic.branch"
@@ -100,13 +122,16 @@ class ClinicAppointment(models.Model):
 
     @api.model
     def available_slots(self, branch_id, doctor_id, date_str):
-        """يرجع المواعيد الفاضية ليوم واحد لطبيب في فرع."""
+        """Free slots for one doctor on one day, in the clinic's timezone."""
         branch = self.env["clinic.branch"].browse(int(branch_id))
         if not branch.exists():
             return []
+        tz = clinic_timezone(self.env)
         day = datetime.strptime(date_str, "%Y-%m-%d")
-        start = day + timedelta(hours=branch.working_hour_from)
-        end = day + timedelta(hours=branch.working_hour_to)
+        start_local = tz.localize(day + timedelta(hours=branch.working_hour_from), is_dst=False)
+        end_local = tz.localize(day + timedelta(hours=branch.working_hour_to), is_dst=False)
+        start = start_local.astimezone(pytz.utc).replace(tzinfo=None)
+        end = end_local.astimezone(pytz.utc).replace(tzinfo=None)
         step = timedelta(minutes=branch.slot_minutes or 30)
         taken = {
             a.appointment_date
@@ -117,11 +142,13 @@ class ClinicAppointment(models.Model):
                 ("state", "!=", "cancel"),
             ])
         }
-        slots, cur = [], start
-        while cur < end:
-            if cur not in taken and cur > fields.Datetime.now():
-                slots.append(cur.strftime("%H:%M"))
-            cur += step
+        now = fields.Datetime.now()
+        slots, cur_local = [], start_local
+        while cur_local < end_local:
+            cur_utc = cur_local.astimezone(pytz.utc).replace(tzinfo=None)
+            if cur_utc not in taken and cur_utc > now:
+                slots.append(cur_local.strftime("%H:%M"))
+            cur_local += step
         return slots
 
     def action_confirm(self):

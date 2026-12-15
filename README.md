@@ -42,16 +42,26 @@ Read these before you install it for a real clinic.
 
 - **The interface is Arabic only.** The field labels, menus and statuses are Arabic strings in the
   source, not a translation file, so an English user still gets an Arabic back office.
-- **The public page stores the time as typed, without a timezone conversion.** A patient in a +2
-  timezone who books 18:00 will appear at 20:00 in the reception calendar. The confirmation page
-  echoes back what the patient typed, so the mismatch is easy to miss. This is the most important
-  thing to fix before production use.
 - **There is no slot picker on the public page.** The patient types a time; a clash is refused, but
   the refusal comes back as an Odoo error page rather than a friendly message. The `/clinic/slots`
-  route exists but the page does not use it yet.
+  route exists (and returns free slots in the clinic's timezone) but the page does not use it yet.
 - **No confirmations.** No email or SMS to the patient, no payment, no patient account.
 - **Group assignment is manual.** Installing the module does not put your administrator in the clinic
   groups; add users to *Clinic Reception* or *Clinic Manager*.
+
+## Timezones
+
+The booking page takes the time the patient types **as the clinic's local time** and stores it as UTC,
+which is what Odoo stores everywhere else. The page shows the timezone it is using under the time
+field, and the confirmation page repeats the chosen time with that timezone, so a patient booking from
+another country still books a clinic-hour slot and sees the clinic's time back.
+
+This needs one setting: **Settings → Companies → your company → Timezone**. If the company timezone
+is empty the module falls back to the visitor's, and for a logged-out visitor that is usually UTC -
+which is exactly how a 18:00 booking used to appear at 20:00. Set the company timezone.
+
+Each user then sees the appointment in their own timezone in the back office, as with every other
+Odoo datetime.
 
 ## Install
 
@@ -80,12 +90,22 @@ Or put the folder in an addons path, restart Odoo, **Apps → Update Apps List**
 The overlap rule is a `@api.constrains` on doctor, datetime and state, so it applies to every path
 that writes an appointment, including the public controller.
 
-## Testing status
+## Tests
 
-There are no automated tests in the module. It was installed on a fresh Odoo 19.0 Community database
-and exercised by hand: the public page booked an appointment, the reception list showed it, and the
-day calendar rendered the day's appointments. The four screenshots above are from that run, with demo
-data (fictional patients, EGP prices).
+```bash
+odoo-bin --addons-path=/path/to/odoo/addons,/path/to/custom-addons \
+         -d test_db -i clinic_booking --test-tags /clinic_booking --stop-after-init
+```
+
+Three tests, all passing on a fresh Odoo 19.0 database (`0 failed, 0 error(s) of 3 tests`):
+
+- a booking posted to the public page at 18:00 is stored as 16:00 UTC (company timezone Africa/Cairo)
+  and renders back as 18:00 - the regression test for the timezone bug;
+- `available_slots()` returns the branch's slots in clinic time (14:00 first, 21:30 last), not UTC;
+- a booked slot disappears from the free slots while the next one stays free.
+
+The screenshots above come from the same code running with demo data (fictional patients, EGP prices);
+the reception list shows a booking made on the public page at 18:00 and displayed at 6:00 PM.
 
 ## Licence
 
